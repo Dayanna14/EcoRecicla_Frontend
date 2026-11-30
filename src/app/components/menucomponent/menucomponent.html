@@ -135,6 +135,9 @@
     @if (esAdministrador || esReciclador) {
       <button mat-menu-item routerLink="/canjes/insertar">Registrar</button>
     }
+    @if (esAdministrador) {
+      <button mat-menu-item routerLink="/canjes/buscar">Buscar</button>
+    }
   </mat-menu>
 
   <span class="spacer"></span>

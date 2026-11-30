@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { CanjeDTOList } from '../models/CanjeDTOList'; // Ajusta la ruta de tus modelos
 import { environment } from '../../environments/environment';
@@ -61,6 +61,12 @@ export class Canjeservice {
 
   obtenerCantidadCanjesPorUsuario(): Observable<CanjePorUsuarioDTO[]> {
   return this.http.get<CanjePorUsuarioDTO[]>(`${this.url}/canjes-por-usuario`);}
+
+  // Buscar canjes por estado: GET /api/canjes/buscar?estado=
+  searchByEstado(estado: string): Observable<CanjeDTOList[]> {
+    const params = new HttpParams().set('estado', estado);
+    return this.http.get<CanjeDTOList[]>(`${this.url}/buscar`, { params });
+  }
 
 }
 

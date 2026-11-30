@@ -48,6 +48,7 @@ import { Reportentrega02 } from './components/reportscomponents/reportsentrega/r
 
 import { Canjelistcomponent } from './components/canjecomponent/canjelistcomponent/canjelistcomponent';
 import { Canjeupdatecomponent } from './components/canjecomponent/canjeupdatecomponent/canjeupdatecomponent';
+import { Canjebuscarcomponent } from './components/canjecomponent/canjebuscarcomponent/canjebuscarcomponent';
 import { Canjeinsertcomponent } from './components/canjecomponent/canjeinsertcomponent/canjeinsertcomponent';
 import { Canjecomponent } from './components/canjecomponent/canjecomponent';
 
@@ -228,6 +229,8 @@ export const routes: Routes = [
             { path: 'insertar', component: Canjeinsertcomponent,
               canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR', 'RECICLADOR'] } },
             { path: 'editar/:id', component: Canjeupdatecomponent,
+              canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR'] } },
+            { path: 'buscar', component: Canjebuscarcomponent,
               canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR'] } },
             { path: '', redirectTo: 'listar', pathMatch: 'full' }
         ]
