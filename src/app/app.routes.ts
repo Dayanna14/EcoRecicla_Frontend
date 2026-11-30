@@ -231,7 +231,7 @@ export const routes: Routes = [
             { path: 'editar/:id', component: Canjeupdatecomponent,
               canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR'] } },
             { path: 'buscar', component: Canjebuscarcomponent,
-              canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR'] } },
+              canActivate: [roleGuard], data: { roles: ['ADMINISTRADOR', 'OPERADOR_CENTRO'] } },
             { path: '', redirectTo: 'listar', pathMatch: 'full' }
         ]
     },
