@@ -12,6 +12,9 @@ import { UsuariosDTOList } from '../../../models/UsuariosDTOList';
 import { Canjeservice } from '../../../services/canjeservice';
 import { RecompensaService } from '../../../services/recompensaservice';
 import { UsuariosService } from '../../../services/usuariosservice';
+import { Entregaservice } from '../../../services/entregaservice';
+import { Loginservice } from '../../../services/loginservice';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-canjebuscarcomponent',
@@ -43,22 +46,44 @@ export class Canjebuscarcomponent implements OnInit {
   // Para mostrar nombres en vez de ids (FK)
   listaUsuarios: UsuariosDTOList[] = [];
   listaRecompensas: RecompensaDTOList[] = [];
+  // id de usuario -> nombre (para el operador, que no puede listar usuarios)
+  nombresPorId = new Map<number, string>();
 
   constructor(
     private cS: Canjeservice,
     private uS: UsuariosService,
     private rS: RecompensaService,
+    private eS: Entregaservice,
+    private loginService: Loginservice,
     private cdr: ChangeDetectorRef,
     private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit(): void {
-    this.uS.list().subscribe({
-      next: data => {
-        this.listaUsuarios = data;
-        this.cdr.detectChanges();
-      },
-    });
+    if (this.loginService.hasAnyRole(['ADMINISTRADOR'])) {
+      this.uS.list().subscribe({
+        next: data => {
+          this.listaUsuarios = data;
+          this.cdr.detectChanges();
+        },
+      });
+    } else {
+      // Operador: GET /api/usuarios es solo del admin, así que el nombre se saca
+      // de las entregas (id del usuario) + el reporte detallado (nombre del usuario)
+      forkJoin({
+        entregas: this.eS.list(),
+        detalle: this.eS.obtenerReporteDetallado(),
+      }).subscribe({
+        next: ({ entregas, detalle }) => {
+          const nombrePorEntrega = new Map(detalle.map(d => [d.idEntrega, d.nombreUsuario]));
+          entregas.forEach(e => {
+            const nombre = nombrePorEntrega.get(e.idEntrega);
+            if (e.usuarioIdUsuario && nombre) this.nombresPorId.set(e.usuarioIdUsuario, nombre);
+          });
+          this.cdr.detectChanges();
+        },
+      });
+    }
     this.rS.list().subscribe({
       next: data => {
         this.listaRecompensas = data;
@@ -102,7 +127,9 @@ export class Canjebuscarcomponent implements OnInit {
   }
 
   nombreUsuario(id: number): string {
-    return this.listaUsuarios.find(u => u.id_usuario === id)?.nombre ?? '#' + id;
+    return this.listaUsuarios.find(u => u.id_usuario === id)?.nombre
+      ?? this.nombresPorId.get(id)
+      ?? 'Usuario #' + id;
   }
 
   nombreRecompensa(id: number): string {
